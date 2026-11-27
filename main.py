@@ -43,13 +43,13 @@ class GPU:
 
 class Main(QMainWindow):
     def __init__(self):
-        super().__init__(); self.setWindowTitle('Renowless FPS Booster | 1.1'); self.resize(1050,760)
+        super().__init__(); self.setWindowTitle('Renowless FPS Booster | 1.1.2'); self.resize(1050,760)
         self.engine = Engine(ROOT/'session.json'); self.gpu = GPU(); self.results = {}; self.capture = None; self.capture_info = None; self.restore_warned = False; self.auto_last = None
         self.settings_path = ROOT/'settings.json'
         try: self.settings = json.loads(self.settings_path.read_text(encoding='utf-8'))
         except (OSError, ValueError): self.settings = {}
         w = QWidget(); self.setCentralWidget(w); layout = QVBoxLayout(w); layout.setContentsMargins(20,16,20,16); layout.setSpacing(10)
-        header=QHBoxLayout(); left=QVBoxLayout(); brand=QLabel('⚡ RENOWLESS  /  FPS BOOSTER'); brand.setObjectName('brand'); left.addWidget(brand); sub=QLabel('PERFORMANCE ENGINE  •  WINDOWS  •  v1.1'); sub.setObjectName('sub'); left.addWidget(sub); header.addLayout(left,1); self.status=QLabel('● PRONTO'); header.addWidget(self.status); layout.addLayout(header)
+        header=QHBoxLayout(); left=QVBoxLayout(); brand=QLabel('⚡ RENOWLESS  /  FPS BOOSTER'); brand.setObjectName('brand'); left.addWidget(brand); sub=QLabel('PERFORMANCE ENGINE  •  WINDOWS  •  v1.1.2'); sub.setObjectName('sub'); left.addWidget(sub); header.addLayout(left,1); self.status=QLabel('● PRONTO'); header.addWidget(self.status); layout.addLayout(header)
         tiles=QHBoxLayout(); self.tiles={}
         for name in ['CPU','RAM','GPU','FPS MÉDIO']:
             frame=QFrame(); frame.setObjectName('tile'); v=QVBoxLayout(frame); v.addWidget(QLabel(name)); val=QLabel('—'); val.setObjectName('metric'); v.addWidget(val); detail=QLabel(''); detail.setWordWrap(True); v.addWidget(detail); bar=QProgressBar(); bar.setRange(0,100); bar.setTextVisible(False); v.addWidget(bar); bar.setVisible(name!='FPS MÉDIO'); self.tiles[name]=(val,detail,bar); tiles.addWidget(frame,1)
@@ -132,10 +132,10 @@ class Main(QMainWindow):
         active=self.engine.active; self.status.setText('● BOOST ATIVO' if self.engine.data.get('target') else ('● RESTAURAÇÃO PENDENTE' if active else '● PRONTO')); self.status.setStyleSheet('color:'+('#b994ff' if active else '#a8d9bd'))
         for ctrl in [self.boost,self.profile,self.gamemode,self.refresh_btn,self.processes]: ctrl.setEnabled(not active and self.capture is None)
         self.restore_btn.setEnabled(active and self.capture is None); self.bg.setEnabled(not active and self.capture is None and self.profile.currentText()=='Extreme'); self.bench_btn.setEnabled(self.capture is None)
-    def metric(self,key,value,detail=''):
+    def update_metric_tile(self,key,value,detail=''):
         label,sub,bar=self.tiles[key]; label.setText('—' if value is None else f'{value:.0f}%'); sub.setText(detail); bar.setValue(0 if value is None else int(value))
     def tick(self):
-        m=psutil.virtual_memory(); self.metric('CPU',psutil.cpu_percent(),f'{psutil.cpu_count()} threads lógicas'); self.metric('RAM',m.percent,f'{m.used/1024**3:.1f}/{m.total/1024**3:.1f} GB'); u,d=self.gpu.read(); self.metric('GPU',u,self.gpu.name+'\n'+d)
+        m=psutil.virtual_memory(); self.update_metric_tile('CPU',psutil.cpu_percent(),f'{psutil.cpu_count()} threads lógicas'); self.update_metric_tile('RAM',m.percent,f'{m.used/1024**3:.1f}/{m.total/1024**3:.1f} GB'); u,d=self.gpu.read(); self.update_metric_tile('GPU',u,self.gpu.name+'\n'+d)
         if self.engine.data.get('target') and not self.engine.target_alive():
             self.write('Jogo encerrado. Restaurando automaticamente.'); keep=self.auto.isChecked(); self.restore(); self.auto.setChecked(keep and not self.engine.active)
         if self.auto.isChecked() and not self.engine.active and self.capture is None and self.path.text().strip():
