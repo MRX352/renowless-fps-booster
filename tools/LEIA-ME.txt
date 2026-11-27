@@ -1,0 +1,1 @@
+Coloque aqui o executavel oficial PresentMon CLI 2.x, com nome PresentMon.exe (opcional).
